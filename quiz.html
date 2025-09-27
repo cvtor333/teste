@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <title>Quiz das Casas de Hogwarts</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; }
+    .question { margin-bottom: 20px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <h1>Qual casa de Hogwarts combina com você?</h1>
+  <div id="quiz-container"></div>
+  <button id="btn-next">Próxima</button>
+
+  <div id="resultado" class="hidden">
+    <h2>Seu resultado:</h2>
+    <p id="res-texto"></p>
+  </div>
+
+  <script>
+    const perguntas = [
+      {
+        texto: "Você prefere trabalhar em equipe ou sozinho?",
+        alternativas: [
+          { texto: "Em equipe", pontuacao: { Grifinoria: 2, LufaLufa: 1 } },
+          { texto: "Sozinho", pontuacao: { Sonserina: 2, Corvinal: 1 } }
+        ]
+      },
+      {
+        texto: "O que você valoriza mais?",
+        alternativas: [
+          { texto: "Coragem", pontuacao: { Grifinoria: 2 } },
+          { texto: "Inteligência", pontuacao: { Corvinal: 2 } },
+          { texto: "Ambição", pontuacao: { Sonserina: 2 } },
+          { texto: "Lealdade", pontuacao: { LufaLufa: 2 } }
+        ]
+      }
+    ];
+
+    const pontuacoes = { Grifinoria: 0, Sonserina: 0, Corvinal: 0, LufaLufa: 0 };
+    let perguntaIndex = 0;
+
+    const quizContainer = document.getElementById("quiz-container");
+    const btnNext = document.getElementById("btn-next");
+    const resultadoDiv = document.getElementById("resultado");
+    const resTexto = document.getElementById("res-texto");
+
+    function mostrarPergunta(index) {
+      const q = perguntas[index];
+      quizContainer.innerHTML = "";
+      const divQ = document.createElement("div");
+      divQ.className = "question";
+      const titulo = document.createElement("h3");
+      titulo.innerText = q.texto;
+      divQ.appendChild(titulo);
+
+      q.alternativas.forEach((alt, i) => {
+        const label = document.createElement("label");
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "alt";
+        radio.value = i;
+        label.appendChild(radio);
+        label.appendChild(document.createTextNode(" " + alt.texto));
+        divQ.appendChild(label);
+        divQ.appendChild(document.createElement("br"));
+      });
+
+      quizContainer.appendChild(divQ);
+    }
+
+    function processarResposta() {
+      const radios = document.getElementsByName("alt");
+      let escolhido = null;
+      for (const r of radios) {
+        if (r.checked) {
+          escolhido = parseInt(r.value);
+          break;
+        }
+      }
+      if (escolhido === null) {
+        alert("Escolha uma opção!");
+        return false;
+      }
+      const alt = perguntas[perguntaIndex].alternativas[escolhido];
+      for (const casa in alt.pontuacao) {
+        pontuacoes[casa] += alt.pontuacao[casa];
+      }
+      return true;
+    }
+
+    function mostrarResultado() {
+      let melhor = null;
+      let max = -Infinity;
+      for (const casa in pontuacoes) {
+        if (pontuacoes[casa] > max) {
+          melhor = casa;
+          max = pontuacoes[casa];
+        }
+      }
+      resTexto.innerText = `Você pertence à casa: ${melhor}!`;
+      resultadoDiv.classList.remove("hidden");
+    }
+
+    btnNext.addEventListener("click", () => {
+      if (!processarResposta()) return;
+      perguntaIndex++;
+      if (perguntaIndex < perguntas.length) {
+        mostrarPergunta(perguntaIndex);
+      } else {
+        quizContainer.innerHTML = "";
+        btnNext.style.display = "none";
+        mostrarResultado();
+      }
+    });
+
+    mostrarPergunta(0);
+  </script>
+</body>
+</html>
